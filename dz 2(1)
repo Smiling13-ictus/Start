@@ -1,0 +1,20 @@
+import java.util.Arrays;
+public class ArrayFixer{
+  public static void main(String[] args){
+    ArrayFixer app = naw Array Fixer();
+    app.startApp();
+  }
+  public ArrayFixer(){
+    System.out.println("Инциализация системы...");
+  }
+  public void startApp(){
+    int[] current Data = {10, 20, 30};
+    int backupData = {10, 20, 30};
+    System.out.println("Проверка резервной копии...");
+    if (Arrays.equals (current Data, bakckupData)){
+      System.out.println("Данные совпадают. Резервная копия актуальна.");
+    }else{
+      System.out.println("Внимание! Данные рассинхронизированы.");
+    }
+    int[] multipliers = new  int[5]
+    
