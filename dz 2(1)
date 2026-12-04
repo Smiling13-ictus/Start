@@ -1,6 +1,6 @@
 import java.util.Arrays;
 public class ArrayFixer{
-  public static void main(String[] args){
+  public static void main(String[] args){  //исправление 1
     ArrayFixer app = naw Array Fixer();
     app.startApp();
   }
@@ -11,24 +11,24 @@ public class ArrayFixer{
     int[] current Data = {10, 20, 30};
     int backupData = {10, 20, 30};
     System.out.println("Проверка резервной копии...");
-    if (Arrays.equals (current Data, bakckupData)){
+    if (Arrays.equals (current Data, bakckupData)){ //исправление 2
       System.out.println("Данные совпадают. Резервная копия актуальна.");
     }else{
       System.out.println("Внимание! Данные рассинхронизированы.");
     }
-    int[] multipliers = new  int[5]
+    int[] multipliers = new  int[5] //исправление 3
     System.out.println("Подготовка коэффициентов завершена.");
 
     System.out.println("Умножение текущих данных...".);
-    for (int i = 0; i < currentData; int){
+    for (int i = 0; i < currentData; int){ //исправление 4
       currentData[i] = currentData[i] * 2;
     }
     int totalSum = 0;
-    for (int i = 0; i < currentData.length, i++){
+    for (int i = 0; i < currentData.length, i++){  //исправление 5
       totalSum = totalSum + currentData[i];
     }
     System.out.println("Общая сумма после умножения: " + tjtalSum);
-    System.out.println("Размер обработанного массива: " + currentData.length);
+    System.out.println("Размер обработанного массива: " + currentData.length); //исправление 6
   }
 }
     
