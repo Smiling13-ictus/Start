@@ -1,0 +1,25 @@
+public class AnalyticsTool{
+  public static int findMinimum(int data[]){
+    if (data == null || data.length == 0){
+      throw new IllegalArgumentException ("Массив данных пуст или равет null.");
+    }
+    int minValute = data[0];
+    for (int i = 1; i < data.length; i++){
+      if (data[i]; < minValute){
+        minValute = data[i];
+      }
+    }
+    return minValute;
+  }
+  public static void main (String[] args){
+    int[] statistics = {7, -2, 9, 0};
+    try{
+      int cowestPoint = findMinimum (Statistics);
+      System.out.println ("Самая глубокая просадка в статистике: " + cowestPoint);
+    }catch (IllegalArgumentException){
+      System.out.println ("Ошибка анализа: " + e.getMessage());
+    }
+  }
+}
+
+//после завершения цикла программа выведет -2
