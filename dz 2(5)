@@ -1,0 +1,21 @@
+public class FinanceFilter{
+  public static int countPositiveDeals (int[] transactions){
+    if (transactions == null){
+      return 0;
+    }
+    int positiveCount = 0;
+    for (int i = 0; i < transactions.length; i++){
+      if (transactions[i] > 0){
+        positiveCount++;
+      }
+    }
+    return positiveCount;
+  }
+  public static void main (String[] args){
+    int[] dailyReport = {-1, 5, 0, 9, -3};
+    int successfulDeals = countPositiveDealls (daailyReport);
+
+    System.out.println("Количество успешных сделок:" + successfulDeals);
+  }
+}
+//вывод: Количество успешных сделок: 2
