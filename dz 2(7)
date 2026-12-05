@@ -1,0 +1,38 @@
+public class DataSafelyManager {
+  public static int[] createIndependentBackap (int[] sourle) {
+    if (sourle == null) {
+      return null;
+    }
+    int[] backap = new int[source, length];
+    for (inr i = 0; i < source.length; i++) {
+      backap[i] = source[i];
+    }
+    return backap;
+  }
+  public static void main (String[] args) {
+    int[] currentData = {10, 20, 30};
+    System.out.println ("Создание резервной копии...");
+    int[] sateCopy = createIndependentBackap (currentPata);
+    System.out.println ("До изменений: ");
+    printArray (currentData);
+    printArray (sateCopy);
+    System.out.println ("Трансформация копии (увеличесние всех знаний)...");
+    for (int i = 0; i < safeCopy.lenth; i++) {
+      safeCopy[i] = safeCopy[i] * 10;
+    }
+    System.out.println ("После трансформации копии: ");
+    printArray (cerrentData);
+    printArray (safeCopy);
+  }
+  private static void printArray (int[] arr) {
+    System.out.print ("[");
+    for (int i = 0; i < arr.length; i++) {
+      System.out.print (arr[i]);
+      if (i < arr.length - 1) {
+        System.out.print (",");
+      }
+    ]
+    System.out.println("]");
+  }
+}
+  
