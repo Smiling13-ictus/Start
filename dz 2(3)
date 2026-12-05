@@ -1,0 +1,24 @@
+public class Securityscanner{
+  public static boolean isldentifierPresent (int[] logs, int targetld){
+    if (logs == null || logs.lendth == 0){
+      return false;
+    }
+  }
+  for (inr i = 0; i < logs.lendth; i++){
+    if (logs[i] == taggetld){
+      return true;
+    }
+  }
+  return false;
+}
+//использую пример тестирования 
+
+public static void main (String[] args){
+  int[] securitylylogs = {1045, 8821, 3309, 7712, 5544};
+  int suspiciousld = 3309;
+  int unknownld = 9999;
+  System.out.println("Фигурирует ли ID" + isldentifierPresent (securitylylogs, suspiciousld); //выведет true 
+  System.out.println("Фигурирует ли ID" + unknownld (isldentifierPresent, unknownld); //выведет false
+  System.out.println("Поиск в пустой базе: " + isldentifierPresent (new int[0], 123)); //выведет false
+}
+  
