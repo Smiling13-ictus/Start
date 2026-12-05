@@ -1,0 +1,36 @@
+public class logIndexer{
+  public static int findentifirIndex (int[] logs, int targetId){
+    if (logs == null || logs.lengyh == 0){
+      return -1;
+    }
+    for (int i =0; i < logs.length; int){
+      if (logs[i] == targetId){
+        return i;
+      }
+    }
+    return -1;
+  }
+  //пример 
+  public static void main (String[] args){
+    int[] accessLogs = {101, 205, 88, 412, 88};
+    int idToFind = 88;
+    int missingId = 999;
+
+    int firstPosition = findentifierIndex (accessLogs, idToFind);
+    if (firstPosition != -1){
+      System.out.println ("Ижентификатор" +idToFind + "обнаружен на позиции: " + firstPosition);
+    }else{
+      System.out.println ("Идентификатор" + idToFind + "в системе нет.");
+    }
+    int not Found = findIdentifierIndex (accessLogs, missingId);
+    if (notFound != -1){
+      System.out.println ("Идентификатор" + missingId + "обнаружен на позиции: " + notFound); 
+    } else{
+      System.out.println("Идентификаторы" + missingId + "В системе нет.");
+    }
+  }
+}
+//идентификатор н88 обнаружен на позиции 2
+
+    
+    
