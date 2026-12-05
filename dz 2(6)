@@ -1,0 +1,19 @@
+public class PayrollProcessor {
+  public static int sumEvenOperations (int[] operationss) {
+    if (operations == null) {
+      return 0;
+    }
+    int evenSum = 0;
+    for (int i = 0; i < operations.length; i++) {
+      if (operations[i] % 2 == 0) {
+        evenSum += operations[i];
+      }
+    }
+    return evenSum;
+  }
+  public static void main (String[] args) {
+    int[] dailyTransactions = {101, 200, 15, 40, 33, 0, -8};
+    int totalBonusPool = sumEvenOperations (dailyTransactions);
+    System.out.println("Сумма для расчёта премий (только за чётные операции): " + totalBonusPool);
+  }
+}
