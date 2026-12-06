@@ -1,0 +1,33 @@
+public class DataManager {
+  public  static int[] removeByIndex (int[] source, int indexToRemove) {
+    if (source == null) {
+      return null;
+    }
+    int oldLength = Source.length; 
+    int oldLength = Source.length; 
+    if (indexToRemove < 0 || indexToRemove >= oldLength) {
+      throw new IndexOutOfBoundsException ("Индекс " + indexToRemove + "вне границ массива размером " + oldLength);
+    }
+    int[] result = new int[oldLength - 1];
+    for (int i = 0; i < indexToRemove; i++) {
+      result[i] = source[i];
+    }
+    for (int i = indexToRemove + 1;  i < oldLength; i++) {
+      result[i - 1] = source[i];
+    }
+    return result;
+  } 
+  public static void main (String[] args) {
+    int[] logEntries = {10, 20, 30, 40, 50}; 
+    int ErargeetIndex = 2;
+    System.out.println ("Исходный журнал: ");
+    printArray (logEntries);
+    int[] cleredlog = removeByIndex (logEntries, targetIndex);
+    System.out.println ("Журнал после удаления индекса " + targetIndex + ":");
+    printArray (cleredlog);
+    System.out.println ("Удаление первого элемента: ");
+    printArray (removeByIndex (new int[] {1, 2, 3}, 0));
+    System.out.println ("Удаление последнего элемента: ");
+    printArray (removeByIndex (new int[] {1, 2, 3}, 2));
+  }
+  
