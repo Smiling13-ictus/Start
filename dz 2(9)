@@ -1,1 +1,33 @@
+public class PlanningInverter {
+  pablic static void invertHalves (int[] schedule) {
+    if (schedule == null || schedule.length <= 1) {
+      return ;
+    }
+    int length = schedule.length;
+    int half = length / 2;
+    for (int i = 0; i < half; i++0 {
+      int temp = schedule[i];
+      schedule[i] = schedule[i + half];
+      schedule[i + half] = temp;
+    }
+  }
+  public static void main (String[] args) {
+    int[] semesterData = {1, 2, 3, 4, , 6};
+    System.out. println ("План до инверсии: ");
+    printArray (semesterData);
+    invertHalves (semesterData);
+    System.out.println ("План после инверсии: ");
+    printArray (semesterData);
+  }
 
+  private static void printArray (int[] arr) {
+    System.out.print ("[");
+    for (int i = 0; i < arr.length; i++) {
+      System.out.print (arr[i]);
+      if (i < arr.length - 1) {
+        System.out.print (",");
+      }
+    }
+    System.out.println("]");
+  }
+}
