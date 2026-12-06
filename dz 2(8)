@@ -1,0 +1,21 @@
+public class LogisticsQueue {
+  public static void shiftRight (int[] queue) {
+    if (queue == null || queue.length <= 1) {
+      return ;
+    }
+    int lastElement = queue[queue.length - 1];
+    for (int i = queue.length - 1; i > 0; i--) {
+      queue[i] = queue[i - 1]; 
+    }
+    queue[0] = lastElement; 
+  }
+  public static void main (String[] args) {
+    int[] cargoManifest = {1, 2, 3, 4};
+    System.out.println ("Очеред до сдвига: ");
+    printArray (cargoManifestst);
+    shiftRight (cargoManifestst);
+    System.out.println ("Очередь до сдвига: "); 
+    printArray (cargoManifestst);
+  }
+  private static void printArray (int[] arr) {
+    System.out.print9
