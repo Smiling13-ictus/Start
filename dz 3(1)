@@ -1,0 +1,18 @@
+public class TaxiCalc {
+    public static void main(String[] args) {
+        int distance = Integer.parseInt(args[0]);
+        boolean vip = Boolean.parseBoolean(args[1]);
+
+        int total = 0;
+        for (int km = 1; km <= distance; km++) {
+            if (km % 3 == 0) continue;   //3-й километр бесплатный
+            total += 50;
+        }
+
+        if (vip && distance > 5) {       // скидка только при дальности строго больше 5 км
+            total = (int) (total * 0.8);
+        }
+
+        System.out.println(total);
+    }
+} 
