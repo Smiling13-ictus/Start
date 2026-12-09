@@ -1,0 +1,50 @@
+import java.util.Scanner;
+
+public class Calc {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Имя: ");
+        String name = sc.nextLine();
+
+        System.out.print("Тип операции (Сумма, Вычитание, Умножение, Деление): ");
+        String op = sc.nextLine();
+
+        System.out.print("Первое число: ");
+        double a = sc.nextDouble();
+
+        System.out.print("Второе число: ");
+        double b = sc.nextDouble();
+
+        double result = 0;
+        boolean ok = true;
+
+        switch (op) {
+            case "Сумма":
+                result = a + b;
+                break;
+            case "Вычитание":
+                result = a - b;
+                break;
+            case "Умножение":
+                result = a * b;
+                break;
+            case "Деление":
+                if (b == 0) {
+                    ok = false; // делить на 0 нельзя
+                } else {
+                    result = a / b;
+                }
+                break;
+            default:
+                ok = false;              
+        }
+
+        if (ok) {
+            System.out.println("[" + name + "] ваш результат: " + result);
+        } else {
+            System.out.println("[" + name + "] операция невозможна: " +
+                (op.equals("Деление") ? "деление на 0" : "неизвестная операция"));
+        }
+    }
+}
