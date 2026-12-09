@@ -1,0 +1,31 @@
+public class BaristaBot {
+    public static void main(String[] args) {
+        int ordered = Integer.parseInt(args[0]);
+        String drink = args[1];
+
+        int water = 1000;
+        int milk = 500;
+        int made = 0;
+        int latteStreak = 0;
+
+        for (int i = 0; i < ordered; i++) {
+            if (drink.equals("americano")) {
+                if (water < 200) break;
+                water -= 200;
+                made++;
+                latteStreak = 0;          
+            } else if (drink.equals("latte")) {
+                if (latteStreak >= 4) break;   //засор
+                if (water < 100 || milk < 100) break;
+                water -= 100;
+                milk -= 100;
+                made++;
+                latteStreak++;
+            }
+        }
+
+        System.out.println(made);
+        System.out.println(water);
+        System.out.println(milk);
+    }
+}
