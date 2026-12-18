@@ -1,0 +1,31 @@
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+public static String[] extractNumbers(String text) {
+    String source = text == null ? "" : text;
+    Pattern p = Pattern.compile("-?\\d+(?:\\.\\d+)?"); //что-то по типу шаблона 
+  
+    int count = 0;
+    Matcher countMatcher = p.matcher(source); //применяем шаблон к тексту 
+    while (countMatcher.find()) { //пока находим следующие числа 
+        count++;
+    }
+
+    String[] result = new String[count];
+    int i = 0;
+    Matcher fillMatcher = p.matcher(source); //тоже самое, что и в первом 
+    while (fillMatcher.find()) {
+        result[i++] = fillMatcher.group(); //сколько именно совпало 
+    }
+    return result;
+}
+
+
+
+/** на будущее:
+-? — "может быть минус, а может его не быть". Необязательный минус.
+\d+ — "одна или больше цифр подряд". Это обязательная часть.
+Без неё ничего не считается числом. 42 — цифры, подходит. abc — не цифры.
+(?:\.\d+)? — "может быть точка и после неё цифры, а может не быть".
+Тоже необязательная часть. 12.5 — точка и цифры есть, подходит. 12 — точки нет, тоже подходит (необязательная же).
+**/
