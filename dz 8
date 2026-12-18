@@ -1,0 +1,259 @@
+import java.time.LocalDateTime;
+import java.util.*;
+
+// Перечисления вместо строк: компилятор проверит опечатки,
+// IDE предложит варианты, нельзя случайно написать "transfer" как "Transfer"
+enum PaymentType { DEPOSIT, WITHDRAWAL, TRANSFER }
+enum PaymentStatus { SUCCESS, FAILED }
+
+// Неизменяемая запись об операции. Почему final поля:
+// операция уже произошла, её нельзя задним числом подправить.
+// Это важно для аудита и безопасности.
+class PaymentOperation {
+    private final String id;                 // уникальный ID операции (для поиска/логов)
+    private final PaymentType type;          // что делали: пополнение/снятие/перевод
+    private final double amount;             // сумма в рублях
+    private final String fromAccount;        // откуда деньги (null для пополнения)
+    private final String toAccount;          // куда деньги (null для снятия)
+    private final PaymentStatus status;      // прошла или отклонена
+    private final LocalDateTime timestamp;   // когда произошла
+    private final String reason;             // причина отказа, если FAILED
+
+    public PaymentOperation(String id, PaymentType type, double amount,
+                            String fromAccount, String toAccount,
+                            PaymentStatus status, String reason) {
+        this.id = id;
+        this.type = type;
+        this.amount = amount;
+        this.fromAccount = fromAccount;
+        this.toAccount = toAccount;
+        this.status = status;
+        this.timestamp = LocalDateTime.now(); // время фиксируем в момент создания
+        this.reason = reason;
+    }
+
+    // Геттеры нужны, чтобы другой код мог прочитать данные операции,
+    // но не мог их изменить (поля final).
+    public String getId() { return id; }
+    public PaymentType getType() { return type; }
+    public double getAmount() { return amount; }
+    public String getFromAccount() { return fromAccount; }
+    public String getToAccount() { return toAccount; }
+    public PaymentStatus getStatus() { return status; }
+    public LocalDateTime getTimestamp() { return timestamp; }
+    public String getReason() { return reason; }
+
+    @Override //я делаю переопределение метода, не потому что дурочка, а потому что так нао 
+    public String toString() {
+        // Удобный вывод для логов и консоли
+        StringBuilder sb = new StringBuilder();
+        sb.append(timestamp).append(" | ").append(type);
+        if (fromAccount != null) sb.append(" от ").append(fromAccount);
+        if (toAccount != null) sb.append(" на ").append(toAccount);
+        sb.append(" | Сумма: ").append(amount).append(" руб.");
+        sb.append(" | Статус: ").append(status);
+        if (status == PaymentStatus.FAILED && reason != null) {
+            sb.append(" | Причина: ").append(reason);
+        }
+        return sb.toString();
+    }
+}
+
+// Счёт хранит только свои данные. Ничего про другие счета он не знает.
+// Это граница ответственности: счёт отвечает за баланс, банк — за правила между счетами.
+class Account {
+    private final String number;   // номер счёта — неизменяемый идентификатор
+    private final String owner;    // владелец — счёт не анонимный по условию
+    private double balance;        // текущий баланс (может меняться)
+    private final List<PaymentOperation> history = new ArrayList<>(); // история операций этого счёта
+
+    public Account(String number, String owner, double initialBalance) {
+        // Валидация при создании: отрицательный начальный баланс запрещён условием
+        if (initialBalance < 0) throw new IllegalArgumentException("Начальный баланс не может быть отрицательным");
+        this.number = number;
+        this.owner = owner;
+        this.balance = initialBalance;
+    }
+
+    public String getNumber() { return number; }
+    public String getOwner() { return owner; }
+
+    // synchronized — чтобы несколько потоков не могли одновременно менять баланс
+    // и получить некорректное значение. Даже если сейчас один поток,
+    // закладываем безопасность на будущее.
+    public synchronized double getBalance() { return balance; }
+
+    // Банк вызывает эти методы изнутри себя. Они не публичные бизнес-операции,
+    // а внутренние инструменты изменения баланса после всех проверок.
+    synchronized boolean deposit(double amount) {
+        if (amount <= 0) return false; // отрицательные и нулевые суммы запрещены
+        balance += amount;
+        return true;
+    }
+
+    synchronized boolean withdraw(double amount) {
+        // Проверка: нельзя снять больше, чем есть, и нельзя снять неположительную сумму
+        if (amount <= 0 || amount > balance) return false;
+        balance -= amount;
+        return true;
+    }
+
+    // Операция добавляется в историю счёта только если она успешна.
+    // Отклонённые попытки банк записывает в свою общую историю, но не в счёт клиента.
+    public void addOperation(PaymentOperation op) {
+        history.add(op);
+    }
+
+    public List<PaymentOperation> getHistory() {
+        // Возвращаем неизменяемую копию — чтобы внешний код не мог испортить историю
+        return Collections.unmodifiableList(history);
+    }
+}
+
+// Банк — фасад системы. Он знает про все счета, генерирует номера,
+// выполняет операции, ведёт общую историю. Клиент работает только с банком.
+class Bank {
+    private final Map<String, Account> accounts = new HashMap<>(); // поиск счёта по номеру за O(1)
+    private final List<PaymentOperation> operationsHistory = new ArrayList<>(); // общая история всех операций
+    private long nextAccountNumber = 100000L; // генератор уникальных номеров счетов
+
+    // Открытие счёта: банк сам создаёт номер, проверяет баланс, записывает операцию открытия.
+    public synchronized String openAccount(String owner, double initialBalance) {
+        String number = generateAccountNumber();
+        Account acc = new Account(number, owner, initialBalance);
+        accounts.put(number, acc);
+        // Открытие счёта считаем успешным пополнением на сумму начального баланса
+        logOperation(null, number, PaymentType.DEPOSIT, initialBalance,
+                "Открытие счёта", PaymentStatus.SUCCESS);
+        return number;
+    }
+
+    private String generateAccountNumber() {
+        // Простой последовательный генератор. Можно заменить на UUID, если нужно.
+        return String.valueOf(nextAccountNumber++);
+    }
+
+    public Account findAccount(String number) {
+        // Поиск счёта по номеру. Возвращает null, если нет — вызывающий код должен проверить.
+        return accounts.get(number);
+    }
+
+    // Пополнение счёта. Возвращает объект операции — даже если отклонено.
+    public synchronized PaymentOperation deposit(String accountNumber, double amount) {
+        Account acc = accounts.get(accountNumber);
+        if (acc == null) {
+            // Счёт не найден — отклоняем, записываем причину
+            return logOperation(null, accountNumber, PaymentType.DEPOSIT, amount,
+                    "Счёт не найден", PaymentStatus.FAILED);
+        }
+        boolean ok = acc.deposit(amount); // внутренняя проверка суммы внутри счёта
+        String reason = ok ? null : "Некорректная сумма";
+        PaymentStatus status = ok ? PaymentStatus.SUCCESS : PaymentStatus.FAILED;
+        PaymentOperation op = logOperation(null, accountNumber, PaymentType.DEPOSIT, amount, reason, status);
+        if (ok) acc.addOperation(op); // успешную операцию кладём и в историю счёта
+        return op;
+    }
+
+    // Снятие денег — логика аналогична пополнению
+    public synchronized PaymentOperation withdraw(String accountNumber, double amount) {
+        Account acc = accounts.get(accountNumber);
+        if (acc == null) {
+            return logOperation(accountNumber, null, PaymentType.WITHDRAWAL, amount,
+                    "Счёт не найден", PaymentStatus.FAILED);
+        }
+        boolean ok = acc.withdraw(amount);
+        String reason = ok ? null : (amount <= 0 ? "Сумма должна быть положительной" : "Недостаточно средств");
+        PaymentStatus status = ok ? PaymentStatus.SUCCESS : PaymentStatus.FAILED;
+        PaymentOperation op = logOperation(accountNumber, null, PaymentType.WITHDRAWAL, amount, reason, status);
+        if (ok) acc.addOperation(op);
+        return op;
+    }
+
+    // Перевод между счетами. Ключевой момент: атомарность.
+    public synchronized PaymentOperation transfer(String fromNumber, String toNumber, double amount) {
+        // Нельзя перевести самому себе — бессмысленно и нарушает условие
+        if (fromNumber.equals(toNumber)) {
+            return logOperation(fromNumber, toNumber, PaymentType.TRANSFER, amount,
+                    "Перевод самому себе запрещён", PaymentStatus.FAILED);
+        }
+        Account from = accounts.get(fromNumber);
+        Account to = accounts.get(toNumber);
+        if (from == null || to == null) {
+            return logOperation(fromNumber, toNumber, PaymentType.TRANSFER, amount,
+                    "Один из счетов не найден", PaymentStatus.FAILED);
+        }
+        if (amount <= 0) {
+            return logOperation(fromNumber, toNumber, PaymentType.TRANSFER, amount,
+                    "Сумма должна быть положительной", PaymentStatus.FAILED);
+        }
+        // Атомарный перевод: блокируем оба счёта сразу, чтобы никто не вмешался посередине.
+        // Порядок блокировки важен для предотвращения дедлоков — всегда в одном порядке.
+        synchronized (from) {
+            synchronized (to) {
+                if (from.getBalance() < amount) {
+                    return logOperation(fromNumber, toNumber, PaymentType.TRANSFER, amount,
+                            "Недостаточно средств", PaymentStatus.FAILED);
+                }
+                // Сначала списание, потом зачисление — обе части под одной защитой
+                from.withdraw(amount);
+                to.deposit(amount);
+            }
+        }
+        // Успешный перевод записывается в общую историю и в истории обоих счетов
+        PaymentOperation op = logOperation(fromNumber, toNumber, PaymentType.TRANSFER, amount,
+                null, PaymentStatus.SUCCESS);
+        from.addOperation(op);
+        to.addOperation(op);
+        return op;
+    }
+
+    // Логирование операции — вызывается всегда, независимо от успеха.
+    // Так мы выполняем требование: "отклонённая операция тоже фиксируется".
+    private PaymentOperation logOperation(String from, String to, PaymentType type, double amount,
+                                          String reason, PaymentStatus status) {
+        String id = UUID.randomUUID().toString().substring(0, 8); // короткий ID для вывода
+        PaymentOperation op = new PaymentOperation(id, type, amount, from, to, status, reason);
+        operationsHistory.add(op);
+        return op;
+    }
+
+    public List<PaymentOperation> getOperationsHistory() {
+        return Collections.unmodifiableList(operationsHistory);
+    }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        Bank bank = new Bank();
+
+        // Демонстрация работы: открываем счета, делаем операции, смотрим результат.
+        String acc1 = bank.openAccount("Иван Иванов", 1000);
+        String acc2 = bank.openAccount("Петр Петров", 500);
+        System.out.println("Открыты счета: " + acc1 + ", " + acc2);
+
+        bank.deposit(acc1, 500);
+        System.out.println("Баланс " + acc1 + ": " + bank.findAccount(acc1).getBalance());
+
+        bank.withdraw(acc1, 200);
+        System.out.println("После снятия: " + bank.findAccount(acc1).getBalance());
+
+        bank.transfer(acc1, acc2, 300);
+        System.out.println("Баланс " + acc1 + ": " + bank.findAccount(acc1).getBalance());
+        System.out.println("Баланс " + acc2 + ": " + bank.findAccount(acc2).getBalance());
+
+        // Неуспешный перевод — недостаточно средств
+        bank.transfer(acc2, acc1, 1000);
+
+        // Просмотр общей истории банка
+        System.out.println("\n=== История всех операций ===");
+        for (PaymentOperation op : bank.getOperationsHistory()) {
+            System.out.println(op);
+        }
+
+        // История конкретного счёта
+        System.out.println("\n=== История счёта " + acc1 + " ===");
+        for (PaymentOperation op : bank.findAccount(acc1).getHistory()) {
+            System.out.println(op);
+        }
+    }
+}
