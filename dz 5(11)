@@ -1,0 +1,4 @@
+public static String formatProduct(String name, double price) {
+    String safeName = name == null ? "" : name;
+    return String.format("Товар: %s, Цена: %.2f руб.", safeName, price);
+}
