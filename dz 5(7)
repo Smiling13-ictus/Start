@@ -1,0 +1,13 @@
+import java.util.regex.Pattern; //инструмент Pattern — это готовая коробка для шаблона текста
+
+public static boolean isRussianPhone(String s) {
+    if (s == null) {
+        return false;
+    }
+    String t = s.trim(); //пробелы по краям 
+    if (t.isEmpty()) { //пустая ли строка просле опускания пробелов по краям 
+        return false;
+    }
+    Pattern p = Pattern.compile("^(\\+7\\s?\\(\\d{3}\\)\\s?\\d{3}-\\d{2}-\\d{2}|8\\d{10})$"); //шаблон 
+      return p.matcher(t).matches(); //совпадение шаблона и строки 
+}
