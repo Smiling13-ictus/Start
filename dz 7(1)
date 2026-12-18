@@ -1,0 +1,46 @@
+import java.io.*;
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        StringTokenizer st;
+
+        int k = Integer.parseInt(br.readLine().trim());
+        int nLength = Integer.parseInt(br.readLine().trim());
+
+        // Значения от -10^4 до 10^4 смещение на 10000, размер массива частот 20001
+        final int OFFSET = 10_000;
+        int[] freq = new int[2 * OFFSET + 1];
+
+        st = new StringTokenizer(br.readLine());
+        for (int i = 0; i < nLength; i++) {
+            int val = Integer.parseInt(st.nextToken());
+            freq[val + OFFSET]++;
+        }
+
+        // Собираем уникальные значения в список для сортировки по частоте
+        List<Integer> unique = new ArrayList<>();
+        for (int v = -OFFSET; v <= OFFSET; v++) {
+            if (freq[v + OFFSET] > 0) {
+                unique.add(v);
+            }
+        }
+
+        // Сортируем по убыванию частоты; при равной частоте — по значению для определённости вывода
+        unique.sort((a, b) -> {
+            int fa = freq[a + OFFSET];
+            int fb = freq[b + OFFSET];
+            if (fa != fb) return Integer.compare(fb, fa); // частота убывает
+            return Integer.compare(a, b);   // при равной частоте — по значению
+        });
+
+        // Выводим первые k элементов через пробел
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < k; i++) {
+            if (i > 0) out.append(' ');
+            out.append(unique.get(i));
+        }
+        System.out.println(out);
+    }
+}
