@@ -1,0 +1,105 @@
+import java.util.Scanner;
+
+public class Terminal {
+    public static void main(String[] args) {
+        // владелец меняет здесь, больше нигдt
+        final String COFFEE_NAME = "Java Brew";
+        final String[] NAMES = {"Эспрессо", "Американо", "Капучино", "Латте", "Чай чёрный"};
+        final int[] PRICES = {150, 170, 220, 250, 120};
+        final String PROMO_CODE = "JAVAFAN";
+        final double PROMO_DISCOUNT = 0.20;   // 20%
+        final int MAX_PORTIONS = 10;
+        final int BILL_STEP = 10;   // купюры кратны 10
+
+        Scanner scanner = new Scanner(System.in);
+
+        // Меню 
+        System.out.println("===== Меню \"" + COFFEE_NAME + "\" =====");
+        for (int i = 0; i < NAMES.length; i++) {
+            System.out.printf("%d. %s", i + 1, NAMES[i]);
+            System.out.println(" .......... " + PRICES[i] + " руб.");
+        }
+        System.out.println("============================");
+
+        // Выбор напитка 
+        System.out.print("Выберите номер напитка: ");
+        if (!scanner.hasNextInt()) {
+            System.out.println("Нет такой позиции в меню");
+            scanner.close();
+            return;
+        }
+        int choice = scanner.nextInt();
+        if (choice < 1 || choice > NAMES.length) {
+            System.out.println("Нет такой позиции в меню");
+            scanner.close();
+            return;
+        }
+        String drinkName = NAMES[choice - 1];
+        int drinkPrice = PRICES[choice - 1];
+        System.out.println("Вы выбрали: " + drinkName);
+
+        // Количество порций 
+        System.out.print("Сколько порций нужно (1-" + MAX_PORTIONS + "): ");
+        if (!scanner.hasNextInt()) {
+            System.out.println("Некорректный ввод. Введите целое число от 1 до " + MAX_PORTIONS + ".");
+            scanner.close();
+            return;
+        }
+        int portions = scanner.nextInt();
+        if (portions < 1) {
+            System.out.println("Некорректный ввод. Введите целое число от 1 до " + MAX_PORTIONS + ".");
+            scanner.close();
+            return;
+        }
+        if (portions > MAX_PORTIONS) {
+            System.out.println("Для больших заказов обратитесь к бариста.");
+            scanner.close();
+            return;
+        }
+
+     
+        System.out.print("Промокод (если есть): ");
+        String promoInput = scanner.nextLine();   // съедает остаток строки после nextInt
+        promoInput = scanner.nextLine().trim();   // сам ввод, обрезаем края
+        boolean promoApplied = promoInput.equalsIgnoreCase(PROMO_CODE);
+
+        // Оплата купюрами, кратными 10, по кругу до полной суммы 
+        int total = (int) Math.round(drinkPrice * portions * (1.0 - (promoApplied ? PROMO_DISCOUNT : 0.0)));
+        int paid = 0;
+        while (paid < total) {
+            int left = total - paid;
+            System.out.print("Внесите сумму, кратную " + BILL_STEP + " руб. Осталось доплатить: " + left + " руб.: ");
+            if (!scanner.hasNextInt()) {
+                System.out.println("Принимаем только суммы, кратные " + BILL_STEP + " руб.");
+                scanner.next();     // выбросить мусор, чтобы не зациклиться
+                continue;
+            }
+            int bill = scanner.nextInt();
+            if (bill % BILL_STEP != 0) {
+                System.out.println("Принимаем только суммы, кратные " + BILL_STEP + " руб.");
+                continue;
+            }
+            if (bill < left) {
+                System.out.println("Недостаточно. Осталось доплатить: " + (left - bill) + " руб.");
+            }
+            paid += bill;
+        }
+        int change = paid - total;
+
+        // ---- 6. Чек через String.format ----
+        System.out.println("===== ЧЕК \"" + COFFEE_NAME + "\" =====");
+        System.out.println(String.format("%s x %d ............. %d руб.", drinkName, portions, drinkPrice * portions));
+        if (promoApplied) {
+            int discountRub = (int) Math.round(drinkPrice * portions * PROMO_DISCOUNT);
+            System.out.println(String.format("Промокод %s ...... -%d руб.", PROMO_CODE, discountRub));
+        }
+        System.out.println("---------------------------");
+        System.out.println(String.format("Итого: ................ %d руб.", total));
+        System.out.println(String.format("Внесено: .............. %d руб.", paid));
+        System.out.println(String.format("Сдача: ................ %d руб.", change));
+        System.out.println("============================");
+        System.out.println("Спасибо за заказ! Ждём вас снова!");
+
+        scanner.close();
+    }
+}
