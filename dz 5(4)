@@ -1,0 +1,3 @@
+public static String replaceAandA(String s) {
+    return s.replace('a', '@').replace('A', '@'); //здесь ещё учла регистр, на всякий пожарный 
+}
