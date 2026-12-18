@@ -1,0 +1,6 @@
+public static String collapseSpaces(String s) {
+    if (s == null) {
+        return null;
+    }
+    return s.replaceAll(" {2,}", " "); //находим 2 и большие пробелы, заменяем на 1 пробел 
+}
