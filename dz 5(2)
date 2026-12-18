@@ -1,0 +1,11 @@
+public static String removeDuplicates(String s) {
+    Set<Character> seen = new HashSet<>();  //хранит уже встреченные символы, проверка contains
+    StringBuilder result = new StringBuilder(); //накапливает символы в порядке первого появления, порядок сохраняется;
+    for (char ch : s.toCharArray()) { 
+        if (!seen.contains(ch)) {
+            seen.add(ch); //запоминает символ 
+            result.append(ch); //дописывает символ 
+        }
+    }
+    return result.toString(); //отдаёт строку 
+}
