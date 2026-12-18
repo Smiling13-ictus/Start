@@ -1,0 +1,33 @@
+import java.util.Scanner;
+
+public class Terminal {
+    public static void main(String[] args) {
+        String[] names = {"Эспрессо", "Американо", "Капучино", "Латте", "Чай чёрный"};
+        int[] prices = {150, 170, 220, 250, 120};
+
+        System.out.println("===== Меню \"Java Brew\" =====");
+        for (int i = 0; i < names.length; i++) {
+            System.out.printf("%d. %s", i + 1, names[i]);
+            System.out.println(" .......... " + prices[i] + " руб.");
+        }
+        System.out.println("============================");
+
+        Scanner scanner = new Scanner(System.in);
+        System.out.print("Выберите номер напитка: ");
+
+        if (!scanner.hasNextInt()) { //проверка это вообще число или нет? 
+            System.out.println("Нет такой позиции в меню");
+            scanner.close();
+            return;
+        }
+        int choice = scanner.nextInt();
+        scanner.close();
+
+        if (choice < 1 || choice > names.length) {
+            System.out.println("Нет такой позиции в меню");
+            return;
+        }
+
+        System.out.println("Вы выбрали: " + names[choice - 1]);
+    }
+}
