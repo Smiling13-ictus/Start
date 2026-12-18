@@ -1,0 +1,16 @@
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        String s = scanner.nextLine();
+        scanner.close();
+
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i < s.length(); i++) {
+            // i с 0, значит 5-й байт — это i % 5 == 4
+            out.append((i % 5 == 4) ? '&' : s.charAt(i));
+        }
+        System.out.println(out);
+    }
+}
