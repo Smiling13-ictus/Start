@@ -1,0 +1,22 @@
+System.out.print("Сколько порций нужно (1-10): ");
+
+if (!scanner.hasNextInt()) {
+    System.out.println("Некорректный ввод. Введите целое число от 1 до 10.");
+    scanner.close();
+    return;
+}
+int portions = scanner.nextInt();
+  
+  if (portions < 1) {
+    System.out.println("Некорректный ввод. Введите целое число от 1 до 10.");
+    scanner.close();
+    return;
+}
+if (portions > 10) {
+    System.out.println("Для больших заказов обратитесь к бариста.");
+    scanner.close();
+    return;
+}
+}
+
+System.out.println("Порций: " + portions);
