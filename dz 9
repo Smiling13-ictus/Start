@@ -1,0 +1,147 @@
+import java.util.*;
+
+//  банк 
+public final class Bank {
+
+    public static final class Account {
+        private final String id;
+        private double balance;
+        private final List<String> history = new LinkedList<>();
+
+        public Account(String id, double balance) {
+            this.id = id;
+            this.balance = balance;
+        }
+
+        public String id()            { return id; }
+        public double balance()       { return balance; }
+        public List<String> history() { return Collections.unmodifiableList(history); }
+
+        public boolean charge(double amount, String description) {
+            if (amount <= 0) {
+                history.add("Отклонено: " + description + " на сумму " + amount);
+                return false;
+            }
+            if (balance < amount) {
+                history.add("Отклонено: " + description + " на сумму " + amount
+                        + ", недостаточно средств (баланс " + balance + ")");
+                return false;
+            }
+            balance -= amount;
+            history.add("Списано: " + description + " на сумму " + amount);
+            return true;
+        }
+    }
+}
+
+// магазин
+public final class Shop {
+
+    public static final class Product {
+        private final String name;
+        private final double price;
+
+        public Product(String name, double price) {
+            if (price <= 0) throw new IllegalArgumentException("Цена должна быть положительной: " + name);
+            this.name = name;
+            this.price = price;
+        }
+
+        public String name()  { return name; }
+        public double price() { return price; }
+    }
+
+    public static final class Warehouse {
+        private final Map<Product, Integer> stock = new TreeMap<>(Comparator.comparing(Product::name));
+
+        public void register(Product product, int qty) {
+            if (qty < 0) throw new IllegalArgumentException("Отрицательный остаток запрещён: " + product.name());
+            stock.merge(product, qty, Integer::sum);
+        }
+
+        public int available(Product product) { return stock.getOrDefault(product, 0); }
+
+        public void remove(Product product, int qty) {
+            int have = available(product);
+            if (qty > have) throw new IllegalStateException("Списывается больше, чем есть на складе");
+            stock.put(product, have - qty);
+        }
+    }
+
+    private static final class Line {
+        final Product product;
+        int qty;
+        Line(Product p, int q) { this.product = p; this.qty = q; }
+        double total() { return product.price() * qty; }
+    }
+
+    public static final class Cart {
+        private final Map<Product, Line> lines = new TreeMap<>(Comparator.comparing(Product::name));
+
+        public void add(Warehouse wh, Product product, int qty) {
+            if (!wh.stock.containsKey(product))
+                throw new IllegalArgumentException("Товар не существует: " + product.name());
+            if (qty <= 0) throw new IllegalArgumentException("Количество должно быть положительным: " + qty);
+            if (qty > wh.available(product))
+                throw new IllegalArgumentException("На складе нет столько: " + product.name());
+            lines.merge(product, new Line(product, qty), (old, neu) -> { old.qty += qty; return old; });
+        }
+
+        public double total() {
+            double sum = 0;
+            for (Line l : lines.values()) sum += l.total();
+            return sum;
+        }
+
+        public Map<Product, Integer> snapshot() {
+            Map<Product, Integer> m = new TreeMap<>(Comparator.comparing(Product::name));
+            for (Map.Entry<Product, Line> e : lines.entrySet()) m.put(e.getKey(), e.getValue().qty);
+            return Collections.unmodifiableMap(m);
+        }
+
+        public boolean isEmpty() { return lines.isEmpty(); }
+        public void clear()      { lines.clear(); }
+    }
+
+    public static final class Order {
+        private final Map<Product, Integer> items;
+        private final double amount;
+        private boolean paid;
+
+        private Order(Map<Product, Integer> items, double amount) {
+            this.items = new TreeMap<>(Comparator.comparing(Product::name));
+            this.items.putAll(items);
+            this.amount = amount;
+        }
+
+        public boolean isPaid()   { return paid; }
+        public double amount()    { return amount; }
+        public Map<Product, Integer> items() { return Collections.unmodifiableMap(items); }
+    }
+
+    private final Warehouse warehouse;
+    private final Cart cart = new Cart();
+
+    public Shop(Warehouse warehouse) { this.warehouse = warehouse; }
+
+    public Warehouse warehouse() { return warehouse; }
+    public Cart cart()           { return cart; }
+
+    public Order checkout(Bank.Account account) {
+        if (cart.isEmpty()) throw new IllegalStateException("Корзина пуста");
+        double amount = cart.total();
+        if (amount <= 0) throw new IllegalArgumentException("Оплатить можно только заказ на положительную сумму");
+
+        Order order = new Order(cart.snapshot(), amount);
+
+        boolean ok = account.charge(amount, "Заказ в магазине");
+        if (!ok) return order;
+
+        for (Map.Entry<Product, Integer> e : order.items.entrySet()) {
+            warehouse.remove(e.getKey(), e.getValue());
+        }
+        cart.clear();
+        order.paid = true;
+        return order;
+    }
+}
