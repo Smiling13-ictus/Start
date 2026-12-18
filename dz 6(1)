@@ -1,0 +1,15 @@
+import java.util.Scanner;
+
+public class Terminal {
+    public static void main(String[] args) {
+        String[] names = {"Эспрессо", "Американо", "Капучино", "Латте", "Чай чёрный"};
+        int[] prices = {150, 170, 220, 250, 120};
+
+        System.out.println("===== Меню \"Java Brew\" =====");
+        for (int i = 0; i < names.length; i++) {
+            System.out.printf("%d. %s", i + 1, names[i]);
+            System.out.println(" .......... " + prices[i] + " руб.");
+        }
+        System.out.println("============================");
+    }
+}
