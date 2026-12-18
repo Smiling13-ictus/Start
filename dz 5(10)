@@ -1,0 +1,15 @@
+import java.util.regex.Pattern;
+
+public static boolean isValidEmail(String s) {
+    if (s == null) {
+        return false;
+    }
+    String t = s.trim();
+    if (t.isEmpty()) {
+        return false;
+    }
+    Pattern p = Pattern.compile(
+        "^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$" //шаблон, на который мы опираемся 
+    );
+    return p.matcher(t).matches();
+}
