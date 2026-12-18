@@ -1,0 +1,14 @@
+public static boolean isPalindrome(String s) {
+    String lowered = s.toLowerCase(); //одинаковый регистр 
+    return lowered.equals(new StringBuilder(lowered).reverse().toString()); //переворот и сравнение 
+}
+//с этим методом есть проблема, предложения, запятые, пробелы и т.д. не видны этому методу 
+
+import java.util.regex.Pattern; //подключаем класс, который позволяет нам без проблем искать и вырезать символы 
+
+public static boolean isPalindromeLoose(String s) {
+    String cleaned = Pattern.compile("[^a-zA-Zа-яА-ЯёЁ0-9]") \n //создаём шаблон, в котором учитываем все возможные буквы,знаки и т.д., которые могут встретиться 
+            .matcher(s.toLowerCase()) \n //приводим всё к одному регистру(нижнему) 
+            .replaceAll(""); //применяем шаблон к строке 
+    return cleaned.equals(new StringBuilder(cleaned).reverse().toString()); //переворачиваем и сравниваем 
+}
