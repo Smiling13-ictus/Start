@@ -1,0 +1,15 @@
+import java.util.HashMap; // грубо говоря "ведро", можно складывать пары символ и сколько раз он встретился 
+import java.util.Map; //тип ведра 
+
+public static Character firstNonRepeating(String s) {
+    Map<Character, Integer> counts = new HashMap<>(); //хранение, сколько раз встретился каждый символ 
+    for (char ch : s.toCharArray()) {  //делаем так, чтобы по строке можно было ходить 
+        counts.put(ch, counts.getOrDefault(ch, 0) + 1); //если символа е былоберём 0 и +1, если есть то просто к текущему +1
+    }
+    for (char ch : s.toCharArray()) {  //теперь проверяем строку 
+        if (counts.get(ch) == 1) { //символ встретился 1 раз? 
+            return ch;
+        }
+    }
+    return null;
+}
