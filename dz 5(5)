@@ -1,0 +1,6 @@
+public static int countWords(String s) {
+    if (s == null || s.isBlank()) { //проверка на пустую строчку 
+        return 0;
+    }
+    return s.trim().split("\\s+").length; //убираем пробелы по краям, режем по пробелам (1 или более) 
+}
